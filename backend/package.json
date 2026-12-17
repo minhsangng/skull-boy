@@ -1,0 +1,1 @@
+{ "name": "skull-boy-api", "private": true, "dependencies": { "@neondatabase/serverless": "^0.10.0" } }
