@@ -13,7 +13,7 @@ Chay thu: cd skull-boy-taiga && python3 -m http.server 8000  ->  http://localhos
 (Can chay qua server vi code doi mau sprite bang canvas.)
 
 Phim: A/D di | SPACE nhay (2 lan) | SHIFT luot | J/X chem combo | F hoi mau | R LINH HON BAO (hoi chieu 40s)
-      E mua sam / nghi ngoi | P tam dung | O cai dat (o menu) | M tat tieng
+      E mua sam / nghi ngoi | TAB hoac C xem chi so nhan vat | P tam dung | O cai dat (o menu) | M tat tieng
 Tay cam: A nhay, X chem, B/RB luot, LB hoi mau, LT linh hon bao, Y nghi/mua, Start dung.
 Credit: Taiga Asset Pack by vnitti (CC BY 4.0).
 

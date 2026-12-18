@@ -40,3 +40,9 @@ dán URL Worker vào (không có dấu `/` ở cuối), rồi nén lại và upl
 - Mục **TỔNG 3 MAP** (cat 0) = tổng kỷ lục tốt nhất của map 1+2+3, chỉ người đã qua đủ 3 map mới có mặt.
 - Đổi tên trong game sẽ cập nhật luôn tên trên mọi dòng điểm.
 - Sau khi thay `worker.js`, nhớ chạy lại `npx wrangler deploy`.
+
+## Cập nhật v4
+- `GET /leaderboard` trả thêm `mine` (thời gian + hạng của bạn) để game ghim dòng của bạn khi nằm ngoài top 10.
+- Thành tựu, bí mật, New Game+ và bộ nâng cấp được lưu trong cột `cp` (khóa `x`) của bảng `saves`, **không cần đổi schema**.
+- Muốn xem lỗi chi tiết khi server báo 500: `npx wrangler secret put DEBUG` rồi nhập `1` (xong nhớ xóa lại). Phản hồi lỗi sẽ có thêm trường `detail`.
+- Chạy lại `npx wrangler deploy` sau khi thay `worker.js`.

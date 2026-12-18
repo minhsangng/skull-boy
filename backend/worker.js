@@ -22,7 +22,7 @@ export default {
         const cat = Number(u.searchParams.get('cat'));
         const pid = u.searchParams.get('pid') || '';
         if (!(cat >= 0 && cat <= 3)) return J({ error: 'cat' }, 400);
-        let top, rank = null;
+        let top, rank = null, mineObj = null;
         if (cat === 0) {
           // TỔNG 3 MAP = cộng kỷ lục tốt nhất của map 1, 2, 3 (phải có đủ cả 3)
           top = await sql`SELECT pid, (array_agg(name ORDER BY updated DESC))[1] AS name, SUM(ms)::int AS ms
@@ -32,6 +32,7 @@ export default {
             if (mine[0].n === 3) {
               const r = await sql`SELECT COUNT(*)::int + 1 AS rank FROM (SELECT pid, SUM(ms) AS t FROM scores WHERE cat IN (1, 2, 3) GROUP BY pid HAVING COUNT(*) = 3) x WHERE x.t < ${mine[0].ms}`;
               rank = r[0].rank;
+              mineObj = { ms: mine[0].ms, rank };
             }
           }
         } else {
@@ -41,10 +42,11 @@ export default {
             if (mine.length) {
               const r = await sql`SELECT COUNT(*)::int + 1 AS rank FROM scores WHERE cat = ${cat} AND ms < ${mine[0].ms}`;
               rank = r[0].rank;
+              mineObj = { ms: mine[0].ms, rank };
             }
           }
         }
-        return J({ top: top.map((r) => ({ name: r.name, ms: r.ms, me: r.pid === pid })), rank });
+        return J({ top: top.map((r) => ({ name: r.name, ms: r.ms, me: r.pid === pid })), rank, mine: mineObj });
       }
 
       if (u.pathname === '/score' && req.method === 'POST') {
@@ -68,6 +70,16 @@ export default {
         const cleared = Math.max(0, Math.min(3, b.cleared | 0));
         const cp = {};
         for (const k of ['0', '1', '2']) cp[k] = Math.max(0, Math.min(9, (b.cp && b.cp[k]) | 0));
+        const x = b.cp && b.cp.x;
+        const clamp = (v, a, z) => Math.max(a, Math.min(z, v | 0));
+        if (x && typeof x === 'object') {
+          const ach = {};
+          for (const [k, v] of Object.entries(x.ach || {}).slice(0, 40)) if (/^[a-z0-9]{1,16}$/.test(k)) ach[k] = Number(v) || 1;
+          const kit = x.kit && typeof x.kit === 'object'
+            ? { max: clamp(x.kit.max, 5, 8), db: clamp(x.kit.db, 0, 4), fast: !!x.kit.fast, sh: [3, 2, 1].map((m, i) => clamp(x.kit.sh && x.kit.sh[i], 0, m)), uc: clamp(x.kit.uc, 20, 40) }
+            : null;
+          cp.x = { ach, sec: [0, 1, 2].map((i) => (x.sec && x.sec[i] ? 1 : 0)), ng: clamp(x.ng, 0, 9), kit };
+        }
         const name = cleanName(b.name);
         if (!isPid(b.pid)) return J({ error: 'pid' }, 400);
         await sql`INSERT INTO saves (pid, name, cleared, cp) VALUES (${b.pid}, ${name}, ${cleared}, ${JSON.stringify(cp)}::jsonb)
@@ -77,7 +89,7 @@ export default {
       }
       return J({ error: 'not found' }, 404);
     } catch (e) {
-      return J({ error: 'server' }, 500);
+      return J(env.DEBUG === '1' ? { error: 'server', detail: String(e && e.message).slice(0, 200) } : { error: 'server' }, 500);
     }
   },
 };
